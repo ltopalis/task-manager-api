@@ -13,33 +13,41 @@ from security import ALGORITHM
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="auth/login")
 
-NOT_VALID_CREDENTIALS = HTTPException(
-    status_code=status.HTTP_401_UNAUTHORIZED,
-    detail="Could not validate credentials",
-    headers={"WWW-Authenticate": "Bearer"}
-)
+DbSession = Annotated[Session, Depends(get_db)]
 
 
-def get_current_user(token: Annotated[str, Depends(oauth2_scheme)], db: Annotated[Session, Depends(get_db)]) -> User:
+def credentials_exception() -> HTTPException:
+    return HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Could not validate credentials",
+        headers={"WWW-Authenticate": "Bearer"}
+    )
+
+
+def get_current_user(token: Annotated[str, Depends(oauth2_scheme)], db: DbSession) -> User:
     try:
-        payload = jwt.decode(token, settings.SECRET_KEY,
-                             algorithms=[ALGORITHM])
+        payload = jwt.decode(
+            token,
+            settings.SECRET_KEY,
+            algorithms=[ALGORITHM],
+            options={"require": ["exp", "sub"]},
+        )
     except InvalidTokenError:
-        raise NOT_VALID_CREDENTIALS
+        raise credentials_exception()
 
     sub = payload.get("sub")
     if sub is None:
-        raise NOT_VALID_CREDENTIALS
+        raise credentials_exception()
 
     try:
         user_id = int(sub)
-    except ValueError:
-        raise NOT_VALID_CREDENTIALS
+    except (ValueError, TypeError):
+        raise credentials_exception()
 
     user = db.get(User, user_id)
 
     if user is None:
-        raise NOT_VALID_CREDENTIALS
+        raise credentials_exception()
 
     return user
 
