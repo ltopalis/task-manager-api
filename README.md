@@ -1,6 +1,6 @@
 # Task Manager API
 
-[![CI](https://github.com/YOUR_GITHUB_USER/task-manager-api/actions/workflows/ci.yml/badge.svg)](https://github.com/YOUR_GITHUB_USER/task-manager-api/actions/workflows/ci.yml)
+[![CI](https://github.com/ltopalis/task-manager-api/actions/workflows/ci.yml/badge.svg)](https://github.com/ltopalis/task-manager-api/actions/workflows/ci.yml)
 
 A production-style REST API built with **FastAPI** and **PostgreSQL**: user registration and login with JWT, per-user task management, database migrations, automated tests, a Docker setup and CI.
 
