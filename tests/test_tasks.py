@@ -22,15 +22,41 @@ def test_create_task_success(client, make_headers):
 
     r = client.post("/tasks", json=payload, headers=header)
     assert r.status_code == 201
-    id = r.json()["id"]
+    task_id = r.json()["id"]
 
-    r = client.get(f"/tasks/{id}", headers=header)
+    r = client.get(f"/tasks/{task_id}", headers=header)
 
     body = r.json()
 
     assert payload["description"] == body["description"]
     assert payload["title"] == body["title"]
     assert not body["done"]
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [{}, {"title": ""}, {"title": "x" * 201}]
+)
+def test_create_task_invalid_payload_is_422(client, make_headers, payload):
+    header = make_headers("a@example.com")
+
+    r = client.post("/tasks", json=payload, headers=header)
+
+    assert r.status_code == 422
+
+
+def test_client_cannot_set_owner_id(client, make_headers):
+    headerA = make_headers("a@example.com")
+    headerB = make_headers("b@example.com")
+    a_id = client.get("/auth/me", headers=headerA).json()["id"]
+
+    r = client.post(
+        "/tasks", json={"title": "t", "owner_id": a_id}, headers=headerB)
+    assert r.status_code == 201
+    task_id = r.json()["id"]
+
+    assert client.get(f"/tasks/{task_id}", headers=headerB).status_code == 200
+    assert client.get(f"/tasks/{task_id}", headers=headerA).status_code == 404
 
 
 def test_filter_tasks(client, make_headers):
@@ -56,20 +82,27 @@ def test_filter_tasks(client, make_headers):
 def test_pagination(client, make_headers):
     header = make_headers("a@example.com")
 
+    ids = []
     for i in range(3):
         payload = {
             "title": f"string{i}",
             "description": f"description string{i**2}"
         }
-        client.post("/tasks", json=payload, headers=header)
+        r = client.post("/tasks", json=payload, headers=header)
+        assert r.status_code == 201
+        body = r.json()
+        ids.append(body["id"])
 
     r = client.get("/tasks?limit=2", headers=header)
     body = r.json()
     assert len(body) == 2
+    assert body[0]["id"] == ids[0]
+    assert body[1]["id"] == ids[1]
 
     r = client.get("/tasks?skip=2", headers=header)
     body = r.json()
     assert len(body) == 1
+    assert body[0]["id"] == ids[2]
 
     r = client.get("/tasks?limit=1000", headers=header)
     assert r.status_code == 422
@@ -89,11 +122,13 @@ def test_patch_done(client, make_headers):
     assert r.status_code == 201
     body1 = r.json()
 
-    body2 = client.patch(
-        f"/tasks/{body1['id']}", json={"done": True}, headers=header).json()
+    r = client.patch(
+        f"/tasks/{body1['id']}", json={"done": True}, headers=header)
+    assert r.status_code == 200
+    body2 = r.json()
 
     assert all([body1[k] == body2[k] for k in body1.keys() if k != "done"])
-    assert body2["done"] != body1["done"]
+    assert body2["done"] is True
 
 
 def test_user_isolation(client, make_headers):
