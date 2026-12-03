@@ -40,9 +40,9 @@ It is a reference implementation of the kind of backend I deliver to clients: cl
 | GET | `/auth/me` | yes | Current user |
 | POST | `/tasks` | yes | Create a task (`201`) |
 | GET | `/tasks` | yes | List your tasks (`skip`, `limit` 1-100, `done` filter) |
-| GET | `/tasks/{id}` | yes | Get one task (`404` if it does not exist or is not yours) |
-| PATCH | `/tasks/{id}` | yes | Partial update |
-| DELETE | `/tasks/{id}` | yes | Delete (`204`) |
+| GET | `/tasks/{task_id}` | yes | Get one task (`404` if it does not exist or is not yours) |
+| PATCH | `/tasks/{task_id}` | yes | Partial update |
+| DELETE | `/tasks/{task_id}` | yes | Delete (`204`) |
 
 Full, interactive documentation is available at `/docs` when the app is running.
 
