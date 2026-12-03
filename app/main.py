@@ -3,7 +3,11 @@ from routers import tasks, auth
 from fastapi.responses import RedirectResponse
 
 
-app = FastAPI()
+app = FastAPI(
+    title="Task Manager API",
+    version="1.0.0",
+    description="REST API with JWT authentication, per-user tasks, PostgreSQL and Docker.",
+)
 app.include_router(tasks.router)
 app.include_router(auth.router)
 
