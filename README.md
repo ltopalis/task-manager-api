@@ -6,7 +6,7 @@ A production-style REST API built with **FastAPI** and **PostgreSQL**: user regi
 
 It is a reference implementation of the kind of backend I deliver to clients: clear structure, secure defaults, tested behaviour and a one-command setup.
 
-**Live demo:** <https://YOUR-SERVICE.onrender.com/docs>
+**Live demo:** <https://task-manager-api-g1xq.onrender.com/docs>
 (Hosted on a free tier: the first request after a period of inactivity can take a while while the service wakes up.)
 
 ## Features
@@ -49,7 +49,7 @@ Full, interactive documentation is available at `/docs` when the app is running.
 ## Quick start (Docker)
 
 ```bash
-git clone https://github.com/YOUR_GITHUB_USER/task-manager-api.git
+git clone https://github.com/ltopalis/task-manager-api.git
 cd task-manager-api
 cp .env.example .env        # then edit the values (see Configuration)
 docker compose up --build
@@ -176,4 +176,4 @@ The app ships as a Docker image that applies migrations on start and listens on 
 
 ## License
 
-Add a license of your choice (for example MIT) before publishing.
+MIT © 2026 Lazaros Topalis. See the LICENSE file for details.
